@@ -1,0 +1,360 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>HI-YOU App - Riwayat Food Waste</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Phosphor Icons -->
+    <script src="https://unpkg.com/@phosphor-icons/web"></script>
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Plus Jakarta Sans', 'sans-serif'],
+                    },
+                    colors: {
+                        brand: {
+                            50: '#ecfdf5',
+                            100: '#d1fae5',
+                            500: '#10b981', // Emerald Green
+                            600: '#059669',
+                            900: '#064e3b',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background-color: #f8fafc;
+            margin: 0;
+            overflow: hidden; 
+        }
+        
+        /* Clean Scrollbar */
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 10px; }
+        ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+
+        /* ===== Entrance animation ===== */
+        @keyframes fadeInUp {
+            from { opacity: 0; transform: translateY(18px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .reveal {
+            opacity: 0;
+            animation: fadeInUp 0.6s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+        .reveal-1 { animation-delay: 0.03s; }
+        .reveal-2 { animation-delay: 0.15s; }
+
+        /* ===== Table row stagger ===== */
+        .row-reveal {
+            opacity: 0;
+            animation: fadeInUp 0.5s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+
+        /* ===== Floating ambient blobs ===== */
+        @keyframes floatBlob {
+            0%, 100% { transform: translate(0, 0) scale(1); }
+            50% { transform: translate(15px, -20px) scale(1.08); }
+        }
+        .blob { animation: floatBlob 9s ease-in-out infinite; filter: blur(50px); }
+
+        /* ===== Card / row hover lift ===== */
+        .glow-card {
+            transition: transform 0.35s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.35s ease, border-color 0.35s ease;
+        }
+        .glow-card:hover { transform: translateY(-3px); }
+
+        /* ===== Shimmer sweep on hover (export button) ===== */
+        .shimmer-wrap { position: relative; overflow: hidden; }
+        .shimmer-wrap::after {
+            content: '';
+            position: absolute;
+            top: 0; left: -150%;
+            width: 60%; height: 100%;
+            background: linear-gradient(115deg, transparent, rgba(255,255,255,0.6), transparent);
+            transform: skewX(-20deg);
+            transition: left 0.9s ease;
+        }
+        .shimmer-wrap:hover::after { left: 150%; }
+
+        /* ===== Table row hover: left accent bar via box-shadow (safe for <tr>) ===== */
+        .data-row {
+            box-shadow: inset 3px 0 0 0 transparent;
+            transition: background-color 0.25s ease, box-shadow 0.25s ease;
+        }
+        .data-row:hover {
+            background-color: #f8fafc;
+            box-shadow: inset 3px 0 0 0 #10b981;
+        }
+
+        /* ===== Action icon buttons pop on hover ===== */
+        .icon-btn { transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1), color 0.2s ease, background-color 0.2s ease; }
+        .icon-btn:hover { transform: scale(1.15); }
+
+        /* ===== Category badge dot pulse ===== */
+        @keyframes dotPulse {
+            0%, 100% { box-shadow: 0 0 0 0 currentColor; }
+            50% { box-shadow: 0 0 0 3px transparent; }
+        }
+        .badge-dot { animation: dotPulse 2s ease-in-out infinite; }
+
+        /* ===== Search input focus glow ===== */
+        .search-input { transition: box-shadow 0.3s ease, background-color 0.3s ease; }
+
+        /* ===== Total data count-up ===== */
+        @keyframes countPop {
+            from { opacity: 0; transform: scale(0.6); }
+            to { opacity: 1; transform: scale(1); }
+        }
+        .count-pop { display: inline-block; animation: countPop 0.5s cubic-bezier(0.34, 1.56, 0.64, 1) forwards; animation-delay: 0.9s; opacity: 0; }
+
+        @media (prefers-reduced-motion: reduce) {
+            .reveal, .row-reveal, .blob, .badge-dot, .count-pop { animation: none !important; opacity: 1 !important; }
+        }
+    </style>
+</head>
+<body class="flex h-screen w-full text-slate-800">
+
+    <!-- ========================================== -->
+    <!-- SIDEBAR NAVIGATION                         -->
+    <!-- ========================================== -->
+    <aside class="w-64 bg-white border-r border-slate-200 flex flex-col shadow-sm z-20 flex-shrink-0">
+        <!-- Logo Header -->
+        <div class="h-20 flex items-center px-6 border-b border-slate-100">
+            <div class="flex items-center gap-3 text-brand-600">
+                <i class="ph-fill ph-leaf text-3xl"></i>
+                <h1 class="text-2xl font-bold tracking-tight">HI-YOU</h1>
+            </div>
+        </div>
+
+        <!-- Navigation Links -->
+        <nav class="p-4 space-y-2 flex-1 mt-2">
+            <p class="px-4 text-xs font-bold text-slate-400 uppercase tracking-wider mb-3">Menu Utama</p>
+            
+            <!-- 1. Dashboard -->
+            <a href="dashboard.html" class="w-full flex items-center gap-3 px-4 py-3.5 rounded-xl text-slate-500 hover:bg-slate-50 font-semibold transition-all border-l-4 border-transparent">
+                <i class="ph ph-squares-four text-xl"></i>
+                Dashboard
+            </a>
+            
+            <!-- 2. Detail Kerugian -->
+            <a href="detail_kerugian.html" class="w-full flex items-center gap-3 px-4 py-3.5 rounded-xl text-slate-500 hover:bg-slate-50 font-semibold transition-all border-l-4 border-transparent">
+                <i class="ph ph-chart-line-down text-xl"></i>
+                Detail Kerugian
+            </a>
+
+            <!-- 3. Catat Food Waste -->
+            <a href="catat_foodwaste.html" class="w-full flex items-center gap-3 px-4 py-3.5 rounded-xl text-slate-500 hover:bg-slate-50 font-semibold transition-all border-l-4 border-transparent">
+                <i class="ph ph-plus-circle text-xl"></i>
+                Catat Food Waste
+            </a>
+            
+            <!-- 4. Riwayat Food Waste (Active) -->
+            <a href="riwayat_foodwaste.html" class="w-full flex items-center gap-3 px-4 py-3.5 rounded-xl bg-brand-50 text-brand-600 font-bold transition-all border-l-4 border-brand-500 shadow-sm">
+                <i class="ph-fill ph-clock-counter-clockwise text-xl"></i>
+                Riwayat Food Waste
+            </a>
+        </nav>
+    </aside>
+
+    <!-- ========================================== -->
+    <!-- MAIN CONTENT AREA                          -->
+    <!-- ========================================== -->
+    <main class="flex-1 flex flex-col h-screen overflow-hidden relative bg-slate-50">
+        
+        <!-- Header -->
+        <header class="h-20 bg-white border-b border-slate-200 flex items-center justify-between px-8 flex-shrink-0 z-10 shadow-sm">
+            <div class="flex items-center gap-4">
+                <div class="w-10 h-10 bg-brand-100 text-brand-600 rounded-full flex items-center justify-center font-bold text-lg">
+                    B
+                </div>
+                <div>
+                    <h2 class="text-xl font-bold text-slate-800">Halo, Budi! 👋</h2>
+                </div>
+            </div>
+            
+            <button class="w-11 h-11 bg-slate-100 border border-slate-200 rounded-full flex items-center justify-center relative hover:bg-slate-200 transition">
+                <i class="ph-fill ph-bell text-xl text-slate-600"></i>
+                <span class="absolute top-2.5 right-3 w-2.5 h-2.5 bg-red-500 rounded-full border-2 border-white"></span>
+            </button>
+        </header>
+
+        <!-- Ambient glow blobs (purely decorative) -->
+        <div class="absolute top-20 right-24 w-72 h-72 bg-brand-300/15 rounded-full blob pointer-events-none z-0"></div>
+        <div class="absolute bottom-24 left-1/4 w-56 h-56 bg-emerald-300/10 rounded-full blob pointer-events-none z-0" style="animation-delay: 2.5s;"></div>
+
+        <!-- Scrollable Container -->
+        <div class="flex-1 overflow-y-auto p-8 relative z-[1]">
+
+            <div class="w-full max-w-6xl mx-auto space-y-6">
+                
+                <!-- Action Bar (Filters & Export) -->
+                <div class="reveal reveal-1 glow-card flex flex-col md:flex-row md:items-center justify-between gap-4 bg-white p-4 rounded-2xl shadow-sm border border-slate-200 hover:shadow-md">
+                    <div class="flex flex-wrap items-center gap-3">
+                        <div class="relative">
+                            <i class="ph-bold ph-magnifying-glass absolute left-3.5 top-3 text-slate-400"></i>
+                            <input type="text" placeholder="Cari data..." class="search-input pl-10 pr-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm font-medium focus:ring-2 focus:ring-brand-500 focus:bg-white focus:shadow-lg focus:shadow-brand-500/10 outline-none w-full md:w-64">
+                        </div>
+                        <select class="bg-slate-50 border border-slate-200 text-sm rounded-xl px-4 py-2.5 outline-none text-slate-700 font-semibold cursor-pointer hover:border-brand-300 transition">
+                            <option>Semua Kategori</option>
+                            <option>Sayuran & Buah</option>
+                            <option>Daging & Protein</option>
+                            <option>Karbohidrat</option>
+                        </select>
+                        <select class="bg-slate-50 border border-slate-200 text-sm rounded-xl px-4 py-2.5 outline-none text-slate-700 font-semibold cursor-pointer hover:border-brand-300 transition">
+                            <option>Bulan Ini</option>
+                            <option>Bulan Lalu</option>
+                            <option>Semua Waktu</option>
+                        </select>
+                    </div>
+                    <button class="shimmer-wrap flex items-center justify-center gap-2 bg-gradient-to-r from-brand-500 to-emerald-600 hover:from-brand-600 hover:to-emerald-700 text-white px-5 py-2.5 rounded-xl font-bold text-sm transition-all shadow-md shadow-brand-500/30 hover:shadow-lg hover:shadow-brand-500/40 active:scale-95">
+                        <i class="ph-bold ph-download-simple text-lg"></i> Unduh Laporan
+                    </button>
+                </div>
+
+                <!-- Data Table -->
+                <div class="reveal reveal-2 bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden hover:shadow-md transition-shadow">
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left border-collapse min-w-[800px]">
+                            <thead>
+                                <tr class="bg-slate-50 text-slate-500 text-xs uppercase tracking-wider border-b border-slate-200">
+                                    <th class="p-5 font-bold">Waktu Pencatatan</th>
+                                    <th class="p-5 font-bold">Kategori Bahan</th>
+                                    <th class="p-5 font-bold">Penyebab Utama</th>
+                                    <th class="p-5 font-bold">Volume</th>
+                                    <th class="p-5 font-bold text-right">Estimasi Kerugian</th>
+                                    <th class="p-5 font-bold text-center">Aksi</th>
+                                </tr>
+                            </thead>
+                            <tbody class="text-sm divide-y divide-slate-100">
+                                <!-- Row 1 -->
+                                <tr class="data-row row-reveal group" style="animation-delay: 0.15s;">
+                                    <td class="p-5">
+                                        <p class="font-bold text-slate-800">Hari ini</p>
+                                        <p class="text-xs text-slate-500">14:30 WIB</p>
+                                    </td>
+                                    <td class="p-5">
+                                        <span class="inline-flex items-center gap-1.5 bg-emerald-50 text-emerald-700 px-2.5 py-1 rounded-lg font-semibold text-xs border border-emerald-100">
+                                            <span class="badge-dot w-1.5 h-1.5 rounded-full bg-emerald-500 text-emerald-400"></span> Sayuran & Buah
+                                        </span>
+                                    </td>
+                                    <td class="p-5 text-slate-600 font-medium">Kerusakan Simpan</td>
+                                    <td class="p-5 font-bold text-slate-800">1.5 <span class="font-normal text-slate-500 text-xs">kg</span></td>
+                                    <td class="p-5 font-bold text-red-600 text-right">Rp 45.000</td>
+                                    <td class="p-5 text-center">
+                                        <button class="icon-btn text-slate-400 hover:text-brand-600 hover:bg-brand-50 rounded-lg p-1"><i class="ph-bold ph-pencil-simple text-lg"></i></button>
+                                        <button class="icon-btn text-slate-400 hover:text-red-500 hover:bg-red-50 rounded-lg p-1 ml-1"><i class="ph-bold ph-trash text-lg"></i></button>
+                                    </td>
+                                </tr>
+                                <!-- Row 2 -->
+                                <tr class="data-row row-reveal group" style="animation-delay: 0.22s;">
+                                    <td class="p-5">
+                                        <p class="font-bold text-slate-800">Kemarin</p>
+                                        <p class="text-xs text-slate-500">21:15 WIB</p>
+                                    </td>
+                                    <td class="p-5">
+                                        <span class="inline-flex items-center gap-1.5 bg-amber-50 text-amber-700 px-2.5 py-1 rounded-lg font-semibold text-xs border border-amber-100">
+                                            <span class="badge-dot w-1.5 h-1.5 rounded-full bg-amber-500 text-amber-400"></span> Karbohidrat
+                                        </span>
+                                    </td>
+                                    <td class="p-5 text-slate-600 font-medium">Sisa Porsi Pelanggan</td>
+                                    <td class="p-5 font-bold text-slate-800">0.8 <span class="font-normal text-slate-500 text-xs">kg</span></td>
+                                    <td class="p-5 font-bold text-red-600 text-right">Rp 20.000</td>
+                                    <td class="p-5 text-center">
+                                        <button class="icon-btn text-slate-400 hover:text-brand-600 hover:bg-brand-50 rounded-lg p-1"><i class="ph-bold ph-pencil-simple text-lg"></i></button>
+                                        <button class="icon-btn text-slate-400 hover:text-red-500 hover:bg-red-50 rounded-lg p-1 ml-1"><i class="ph-bold ph-trash text-lg"></i></button>
+                                    </td>
+                                </tr>
+                                <!-- Row 3 -->
+                                <tr class="data-row row-reveal group" style="animation-delay: 0.29s;">
+                                    <td class="p-5">
+                                        <p class="font-bold text-slate-800">11 Agu 2026</p>
+                                        <p class="text-xs text-slate-500">10:00 WIB</p>
+                                    </td>
+                                    <td class="p-5">
+                                        <span class="inline-flex items-center gap-1.5 bg-rose-50 text-rose-700 px-2.5 py-1 rounded-lg font-semibold text-xs border border-rose-100">
+                                            <span class="badge-dot w-1.5 h-1.5 rounded-full bg-rose-500 text-rose-400"></span> Daging & Protein
+                                        </span>
+                                    </td>
+                                    <td class="p-5 text-slate-600 font-medium">Produksi Berlebih</td>
+                                    <td class="p-5 font-bold text-slate-800">0.5 <span class="font-normal text-slate-500 text-xs">kg</span></td>
+                                    <td class="p-5 font-bold text-red-600 text-right">Rp 85.000</td>
+                                    <td class="p-5 text-center">
+                                        <button class="icon-btn text-slate-400 hover:text-brand-600 hover:bg-brand-50 rounded-lg p-1"><i class="ph-bold ph-pencil-simple text-lg"></i></button>
+                                        <button class="icon-btn text-slate-400 hover:text-red-500 hover:bg-red-50 rounded-lg p-1 ml-1"><i class="ph-bold ph-trash text-lg"></i></button>
+                                    </td>
+                                </tr>
+                                <!-- Row 4 -->
+                                <tr class="data-row row-reveal group" style="animation-delay: 0.36s;">
+                                    <td class="p-5">
+                                        <p class="font-bold text-slate-800">10 Agu 2026</p>
+                                        <p class="text-xs text-slate-500">16:45 WIB</p>
+                                    </td>
+                                    <td class="p-5">
+                                        <span class="inline-flex items-center gap-1.5 bg-emerald-50 text-emerald-700 px-2.5 py-1 rounded-lg font-semibold text-xs border border-emerald-100">
+                                            <span class="badge-dot w-1.5 h-1.5 rounded-full bg-emerald-500 text-emerald-400"></span> Sayuran & Buah
+                                        </span>
+                                    </td>
+                                    <td class="p-5 text-slate-600 font-medium">Kerusakan Simpan</td>
+                                    <td class="p-5 font-bold text-slate-800">2.0 <span class="font-normal text-slate-500 text-xs">kg</span></td>
+                                    <td class="p-5 font-bold text-red-600 text-right">Rp 60.000</td>
+                                    <td class="p-5 text-center">
+                                        <button class="icon-btn text-slate-400 hover:text-brand-600 hover:bg-brand-50 rounded-lg p-1"><i class="ph-bold ph-pencil-simple text-lg"></i></button>
+                                        <button class="icon-btn text-slate-400 hover:text-red-500 hover:bg-red-50 rounded-lg p-1 ml-1"><i class="ph-bold ph-trash text-lg"></i></button>
+                                    </td>
+                                </tr>
+                                <!-- Row 5 -->
+                                <tr class="data-row row-reveal group" style="animation-delay: 0.43s;">
+                                    <td class="p-5">
+                                        <p class="font-bold text-slate-800">09 Agu 2026</p>
+                                        <p class="text-xs text-slate-500">14:00 WIB</p>
+                                    </td>
+                                    <td class="p-5">
+                                        <span class="inline-flex items-center gap-1.5 bg-indigo-50 text-indigo-700 px-2.5 py-1 rounded-lg font-semibold text-xs border border-indigo-100">
+                                            <span class="badge-dot w-1.5 h-1.5 rounded-full bg-indigo-500 text-indigo-400"></span> Bumbu & Saus
+                                        </span>
+                                    </td>
+                                    <td class="p-5 text-slate-600 font-medium">Kadaluarsa</td>
+                                    <td class="p-5 font-bold text-slate-800">0.3 <span class="font-normal text-slate-500 text-xs">kg</span></td>
+                                    <td class="p-5 font-bold text-red-600 text-right">Rp 12.500</td>
+                                    <td class="p-5 text-center">
+                                        <button class="icon-btn text-slate-400 hover:text-brand-600 hover:bg-brand-50 rounded-lg p-1"><i class="ph-bold ph-pencil-simple text-lg"></i></button>
+                                        <button class="icon-btn text-slate-400 hover:text-red-500 hover:bg-red-50 rounded-lg p-1 ml-1"><i class="ph-bold ph-trash text-lg"></i></button>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                    
+                    <!-- Pagination Footer -->
+                    <div class="p-5 border-t border-slate-200 flex items-center justify-between bg-slate-50">
+                        <p class="text-sm text-slate-500 font-medium">Menampilkan <span class="font-bold text-slate-800">1-5</span> dari <span class="font-bold text-slate-800 count-pop">18</span> data</p>
+                        <div class="flex items-center gap-2">
+                            <button class="px-4 py-2 border border-slate-300 rounded-lg text-sm font-bold text-slate-400 cursor-not-allowed bg-slate-100">
+                                Sebelumnya
+                            </button>
+                            <button class="px-4 py-2 border border-slate-300 rounded-lg text-sm font-bold text-slate-700 hover:bg-white hover:border-brand-300 hover:text-brand-600 hover:shadow-sm active:scale-95 transition-all bg-white shadow-sm">
+                                Selanjutnya
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </main>
+
+</body>
+</html>

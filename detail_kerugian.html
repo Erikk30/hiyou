@@ -1,0 +1,468 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>HI-YOU App - Detail Kerugian</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Phosphor Icons -->
+    <script src="https://unpkg.com/@phosphor-icons/web"></script>
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Plus Jakarta Sans', 'sans-serif'],
+                    },
+                    colors: {
+                        brand: {
+                            50: '#ecfdf5',
+                            100: '#d1fae5',
+                            500: '#10b981', // Emerald Green
+                            600: '#059669',
+                            900: '#064e3b',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background-color: #f8fafc;
+            margin: 0;
+            overflow: hidden; 
+        }
+        
+        /* Clean Scrollbar */
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 10px; }
+        ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+
+        /* ===== Entrance animation ===== */
+        @keyframes fadeInUp {
+            from { opacity: 0; transform: translateY(18px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .reveal {
+            opacity: 0;
+            animation: fadeInUp 0.6s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+        .reveal-1 { animation-delay: 0.03s; }
+        .reveal-2 { animation-delay: 0.12s; }
+        .reveal-3 { animation-delay: 0.2s; }
+        .reveal-4 { animation-delay: 0.28s; }
+        .reveal-5 { animation-delay: 0.36s; }
+        .reveal-6 { animation-delay: 0.44s; }
+
+        /* ===== Glow / pulse ring behind icons ===== */
+        @keyframes pulseRing {
+            0% { transform: scale(0.9); opacity: 0.55; }
+            70% { transform: scale(1.55); opacity: 0; }
+            100% { transform: scale(1.55); opacity: 0; }
+        }
+        .pulse-ring::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            border-radius: 9999px;
+            background: currentColor;
+            opacity: 0.5;
+            animation: pulseRing 2.6s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+        }
+
+        /* ===== Floating ambient blobs ===== */
+        @keyframes floatBlob {
+            0%, 100% { transform: translate(0, 0) scale(1); }
+            50% { transform: translate(15px, -20px) scale(1.08); }
+        }
+        .blob { animation: floatBlob 9s ease-in-out infinite; filter: blur(50px); }
+
+        /* ===== Card hover lift ===== */
+        .glow-card {
+            transition: transform 0.35s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.35s ease, border-color 0.35s ease;
+        }
+        .glow-card:hover { transform: translateY(-5px); }
+
+        /* ===== Shimmer sweep on hover ===== */
+        .shimmer-wrap { position: relative; overflow: hidden; }
+        .shimmer-wrap::after {
+            content: '';
+            position: absolute;
+            top: 0; left: -150%;
+            width: 60%; height: 100%;
+            background: linear-gradient(115deg, transparent, rgba(255,255,255,0.55), transparent);
+            transform: skewX(-20deg);
+            transition: left 0.9s ease;
+        }
+        .shimmer-wrap:hover::after { left: 150%; }
+
+        /* ===== Animated gradient text ===== */
+        @keyframes gradientShift {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+        .gradient-text-red {
+            background: linear-gradient(100deg, #e11d48, #f43f5e, #fb7185, #e11d48);
+            background-size: 300% auto;
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            animation: gradientShift 5s ease infinite;
+        }
+
+        /* ===== Progress / legend bar fill ===== */
+        @keyframes fillBar { from { width: 0%; } }
+        .fill-bar { animation: fillBar 1.2s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+
+        /* ===== Blinking trend dot ===== */
+        @keyframes blinkDot {
+            0%, 100% { opacity: 1; transform: scale(1); }
+            50% { opacity: 0.4; transform: scale(0.85); }
+        }
+        .blink-dot { animation: blinkDot 1.6s ease-in-out infinite; }
+
+        /* ===== Table row stagger ===== */
+        .row-reveal {
+            opacity: 0;
+            animation: fadeInUp 0.5s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+
+        /* ===== Doughnut center pop ===== */
+        @keyframes popIn {
+            from { opacity: 0; transform: scale(0.7); }
+            to { opacity: 1; transform: scale(1); }
+        }
+        .doughnut-center {
+            animation: popIn 0.6s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+            animation-delay: 0.9s;
+            animation-fill-mode: both;
+            opacity: 0;
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            .reveal, .row-reveal, .pulse-ring::before, .blob, .gradient-text-red, .fill-bar, .blink-dot, .doughnut-center { animation: none !important; opacity: 1 !important; }
+        }
+    </style>
+</head>
+<body class="flex h-screen w-full text-slate-800">
+
+    <!-- ========================================== -->
+    <!-- SIDEBAR NAVIGATION                         -->
+    <!-- ========================================== -->
+    <aside class="w-64 bg-white border-r border-slate-200 flex flex-col shadow-sm z-20 flex-shrink-0">
+        <!-- Logo Header -->
+        <div class="h-20 flex items-center px-6 border-b border-slate-100">
+            <div class="flex items-center gap-3 text-brand-600">
+                <i class="ph-fill ph-leaf text-3xl"></i>
+                <h1 class="text-2xl font-bold tracking-tight">HI-YOU</h1>
+            </div>
+        </div>
+
+        <!-- Navigation Links -->
+        <nav class="p-4 space-y-2 flex-1 mt-2">
+            <p class="px-4 text-xs font-bold text-slate-400 uppercase tracking-wider mb-3">Menu Utama</p>
+            
+            <!-- 1. Dashboard -->
+            <a href="dashboard.html" class="w-full flex items-center gap-3 px-4 py-3.5 rounded-xl text-slate-500 hover:bg-slate-50 font-semibold transition-all border-l-4 border-transparent">
+                <i class="ph ph-squares-four text-xl"></i>
+                Dashboard
+            </a>
+            
+            <!-- 2. Detail Kerugian (Active) -->
+            <a href="detail_kerugian.html" class="w-full flex items-center gap-3 px-4 py-3.5 rounded-xl bg-brand-50 text-brand-600 font-bold transition-all border-l-4 border-brand-500 shadow-sm">
+                <i class="ph-fill ph-chart-line-down text-xl"></i>
+                Detail Kerugian
+            </a>
+
+            <!-- 3. Catat Food Waste -->
+            <a href="catat_foodwaste.html" class="w-full flex items-center gap-3 px-4 py-3.5 rounded-xl text-slate-500 hover:bg-slate-50 font-semibold transition-all border-l-4 border-transparent">
+                <i class="ph ph-plus-circle text-xl"></i>
+                Catat Food Waste
+            </a>
+            
+            <!-- 4. Riwayat Food Waste -->
+            <a href="riwayat_foodwaste.html" class="w-full flex items-center gap-3 px-4 py-3.5 rounded-xl text-slate-500 hover:bg-slate-50 font-semibold transition-all border-l-4 border-transparent">
+                <i class="ph ph-clock-counter-clockwise text-xl"></i>
+                Riwayat Food Waste
+            </a>
+        </nav>
+    </aside>
+
+    <!-- ========================================== -->
+    <!-- MAIN CONTENT AREA                          -->
+    <!-- ========================================== -->
+    <main class="flex-1 flex flex-col h-screen overflow-hidden relative bg-slate-50">
+        
+        <!-- Header -->
+        <header class="h-20 bg-white border-b border-slate-200 flex items-center justify-between px-8 flex-shrink-0 z-10 shadow-sm">
+            <div class="flex items-center gap-4">
+                <div class="w-10 h-10 bg-brand-100 text-brand-600 rounded-full flex items-center justify-center font-bold text-lg">
+                    B
+                </div>
+                <div>
+                    <h2 class="text-xl font-bold text-slate-800">Halo, Budi! 👋</h2>
+                </div>
+            </div>
+            
+            <button class="w-11 h-11 bg-slate-100 border border-slate-200 rounded-full flex items-center justify-center relative hover:bg-slate-200 transition">
+                <i class="ph-fill ph-bell text-xl text-slate-600"></i>
+                <span class="absolute top-2.5 right-3 w-2.5 h-2.5 bg-red-500 rounded-full border-2 border-white"></span>
+            </button>
+        </header>
+
+        <!-- Ambient glow blobs (purely decorative) -->
+        <div class="absolute top-24 right-16 w-72 h-72 bg-rose-300/15 rounded-full blob pointer-events-none z-0"></div>
+        <div class="absolute top-96 left-20 w-56 h-56 bg-brand-300/10 rounded-full blob pointer-events-none z-0" style="animation-delay: 2s;"></div>
+
+        <!-- Scrollable Container -->
+        <div class="flex-1 overflow-y-auto p-8 relative z-[1]">
+
+            <div class="w-full max-w-5xl mx-auto space-y-6">
+                
+                <!-- Filter Section -->
+                <div class="reveal reveal-1 flex justify-between items-center bg-white p-4 rounded-2xl shadow-sm border border-slate-200">
+                    <h3 class="font-bold text-slate-700 flex items-center gap-2">
+                        <i class="ph-fill ph-funnel text-brand-500"></i>
+                        Ringkasan Kerugian
+                    </h3>
+                    <select class="bg-slate-50 border border-slate-200 text-sm rounded-lg px-4 py-2 outline-none text-slate-700 font-semibold cursor-pointer hover:border-brand-300 focus:ring-2 focus:ring-brand-500 transition">
+                        <option>Minggu Ini (7 Hari)</option>
+                        <option>Bulan Ini (30 Hari)</option>
+                    </select>
+                </div>
+
+                <!-- 3 Cards Impact Metric -->
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                    <!-- Total Kerugian -->
+                    <div class="reveal reveal-2 glow-card shimmer-wrap bg-gradient-to-br from-red-50 to-rose-50 border border-red-100 p-6 rounded-2xl shadow-sm flex flex-col gap-2 relative overflow-hidden hover:shadow-xl hover:shadow-red-500/15 hover:border-red-200">
+                        <i class="ph-fill ph-wallet text-6xl absolute -right-3 -bottom-3 text-red-500/10"></i>
+                        <div class="relative w-10 h-10 mb-1">
+                            <div class="pulse-ring absolute inset-0 rounded-full text-red-400"></div>
+                            <div class="relative w-10 h-10 rounded-full bg-gradient-to-br from-red-500 to-rose-600 text-white flex items-center justify-center shadow-md shadow-red-500/40">
+                                <i class="ph-fill ph-wallet text-lg"></i>
+                            </div>
+                        </div>
+                        <p class="text-red-700 font-semibold text-sm uppercase tracking-wider">Total Kerugian (Minggu Ini)</p>
+                        <h2 class="text-3xl font-bold text-red-600">Rp <span class="count-up" data-target="1050000" data-decimals="0">0</span></h2>
+                        <p class="text-xs font-bold text-red-500 mt-1 flex items-center gap-1.5">
+                            <span class="w-1.5 h-1.5 rounded-full bg-red-500 blink-dot"></span>
+                            <i class="ph-bold ph-trend-down"></i> Naik 12% dari minggu lalu
+                        </p>
+                    </div>
+
+                    <!-- Kategori Terbesar -->
+                    <div class="reveal reveal-3 glow-card shimmer-wrap bg-white p-6 rounded-2xl shadow-sm border border-slate-200 flex flex-col gap-2 hover:shadow-xl hover:shadow-emerald-500/10 hover:border-emerald-200">
+                        <div class="w-10 h-10 rounded-full bg-gradient-to-br from-brand-500 to-emerald-600 text-white flex items-center justify-center shadow-md shadow-brand-500/30 mb-1">
+                            <i class="ph-fill ph-carrot text-lg"></i>
+                        </div>
+                        <p class="text-slate-500 font-semibold text-sm uppercase tracking-wider">Sumber Terbesar</p>
+                        <h2 class="text-xl font-bold text-slate-800">Sayuran & Buah</h2>
+                        <div class="w-full h-1.5 bg-slate-100 rounded-full overflow-hidden mt-1">
+                            <div class="fill-bar h-full rounded-full bg-gradient-to-r from-brand-400 to-emerald-600" style="width: 45%; animation-delay: 0.6s;"></div>
+                        </div>
+                        <p class="text-sm font-medium text-slate-600 mt-1">Menyumbang <strong class="text-brand-600">45%</strong> dari total kerugian.</p>
+                    </div>
+
+                    <!-- Penyebab Terbesar -->
+                    <div class="reveal reveal-4 glow-card shimmer-wrap bg-white p-6 rounded-2xl shadow-sm border border-slate-200 flex flex-col gap-2 hover:shadow-xl hover:shadow-amber-500/10 hover:border-amber-200">
+                        <div class="w-10 h-10 rounded-full bg-gradient-to-br from-amber-400 to-orange-500 text-white flex items-center justify-center shadow-md shadow-amber-500/30 mb-1">
+                            <i class="ph-fill ph-snowflake text-lg"></i>
+                        </div>
+                        <p class="text-slate-500 font-semibold text-sm uppercase tracking-wider">Penyebab Utama</p>
+                        <h2 class="text-xl font-bold text-slate-800">Kerusakan Simpan</h2>
+                        <p class="text-sm font-medium text-slate-600 mt-1">Layu atau membusuk di dalam chiller.</p>
+                    </div>
+                </div>
+
+                <!-- Main Breakdown Section -->
+                <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                    <!-- Doughnut Chart (Kiri) -->
+                    <div class="reveal reveal-5 glow-card bg-white p-6 rounded-2xl shadow-sm border border-slate-200 flex flex-col items-center justify-center hover:shadow-xl hover:shadow-brand-500/10">
+                        <h3 class="font-bold text-slate-800 text-lg mb-4 w-full text-left">Proporsi Kerugian</h3>
+                        <div class="h-48 w-full relative mb-4">
+                            <canvas id="lossChart"></canvas>
+                            <div class="doughnut-center absolute inset-0 flex flex-col items-center justify-center text-center pointer-events-none">
+                                <p class="text-xs font-bold text-slate-400 uppercase tracking-wider">Total</p>
+                                <p class="text-lg font-extrabold text-slate-800">Rp 1.05jt</p>
+                            </div>
+                        </div>
+                        <div class="w-full space-y-3 mt-2">
+                            <div>
+                                <div class="flex justify-between items-center text-sm mb-1">
+                                    <span class="flex items-center gap-2 text-slate-600 font-medium"><span class="w-3 h-3 rounded-full bg-emerald-500"></span>Sayuran</span>
+                                    <span class="font-bold text-slate-800">Rp 472.500</span>
+                                </div>
+                                <div class="w-full h-1.5 bg-slate-100 rounded-full overflow-hidden">
+                                    <div class="fill-bar h-full rounded-full bg-emerald-500" style="width: 45%; animation-delay: 0.7s;"></div>
+                                </div>
+                            </div>
+                            <div>
+                                <div class="flex justify-between items-center text-sm mb-1">
+                                    <span class="flex items-center gap-2 text-slate-600 font-medium"><span class="w-3 h-3 rounded-full bg-amber-400"></span>Karbohidrat</span>
+                                    <span class="font-bold text-slate-800">Rp 315.000</span>
+                                </div>
+                                <div class="w-full h-1.5 bg-slate-100 rounded-full overflow-hidden">
+                                    <div class="fill-bar h-full rounded-full bg-amber-400" style="width: 30%; animation-delay: 0.85s;"></div>
+                                </div>
+                            </div>
+                            <div>
+                                <div class="flex justify-between items-center text-sm mb-1">
+                                    <span class="flex items-center gap-2 text-slate-600 font-medium"><span class="w-3 h-3 rounded-full bg-rose-500"></span>Daging/Protein</span>
+                                    <span class="font-bold text-slate-800">Rp 262.500</span>
+                                </div>
+                                <div class="w-full h-1.5 bg-slate-100 rounded-full overflow-hidden">
+                                    <div class="fill-bar h-full rounded-full bg-rose-500" style="width: 25%; animation-delay: 1s;"></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Tabel Rincian Data (Kanan) -->
+                    <div class="reveal reveal-6 glow-card lg:col-span-2 bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden flex flex-col hover:shadow-xl hover:shadow-brand-500/10">
+                        <div class="p-6 border-b border-slate-100 flex justify-between items-center">
+                            <h3 class="font-bold text-slate-800 text-lg">Rincian Data Terbaru</h3>
+                            <button class="text-brand-600 text-sm font-bold flex items-center gap-1 hover:text-brand-700 hover:gap-2 transition-all">
+                                Lihat Semua <i class="ph-bold ph-arrow-right"></i>
+                            </button>
+                        </div>
+                        <div class="overflow-x-auto">
+                            <table class="w-full text-left border-collapse">
+                                <thead>
+                                    <tr class="bg-slate-50 text-slate-500 text-xs uppercase tracking-wider">
+                                        <th class="p-4 font-bold">Tanggal</th>
+                                        <th class="p-4 font-bold">Kategori</th>
+                                        <th class="p-4 font-bold">Penyebab</th>
+                                        <th class="p-4 font-bold">Berat</th>
+                                        <th class="p-4 font-bold text-right">Nilai Kerugian</th>
+                                    </tr>
+                                </thead>
+                                <tbody class="text-sm divide-y divide-slate-100">
+                                    <tr class="row-reveal hover:bg-slate-50 hover:shadow-sm transition" style="animation-delay: 0.5s;">
+                                        <td class="p-4 text-slate-600">Hari ini, 14:30</td>
+                                        <td class="p-4"><span class="inline-block px-2.5 py-1 rounded-full text-xs font-bold bg-emerald-50 text-emerald-700 border border-emerald-100">Sayuran & Buah</span></td>
+                                        <td class="p-4 text-slate-600">Kerusakan Simpan</td>
+                                        <td class="p-4 font-medium text-slate-800">1.5 kg</td>
+                                        <td class="p-4 font-bold text-red-600 text-right">Rp 45.000</td>
+                                    </tr>
+                                    <tr class="row-reveal hover:bg-slate-50 hover:shadow-sm transition" style="animation-delay: 0.6s;">
+                                        <td class="p-4 text-slate-600">Kemarin, 21:15</td>
+                                        <td class="p-4"><span class="inline-block px-2.5 py-1 rounded-full text-xs font-bold bg-amber-50 text-amber-700 border border-amber-100">Karbohidrat</span></td>
+                                        <td class="p-4 text-slate-600">Sisa Porsi</td>
+                                        <td class="p-4 font-medium text-slate-800">0.8 kg</td>
+                                        <td class="p-4 font-bold text-red-600 text-right">Rp 20.000</td>
+                                    </tr>
+                                    <tr class="row-reveal hover:bg-slate-50 hover:shadow-sm transition" style="animation-delay: 0.7s;">
+                                        <td class="p-4 text-slate-600">11 Agu, 10:00</td>
+                                        <td class="p-4"><span class="inline-block px-2.5 py-1 rounded-full text-xs font-bold bg-rose-50 text-rose-700 border border-rose-100">Daging & Protein</span></td>
+                                        <td class="p-4 text-slate-600">Produksi Berlebih</td>
+                                        <td class="p-4 font-medium text-slate-800">0.5 kg</td>
+                                        <td class="p-4 font-bold text-red-600 text-right">Rp 85.000</td>
+                                    </tr>
+                                    <tr class="row-reveal hover:bg-slate-50 hover:shadow-sm transition" style="animation-delay: 0.8s;">
+                                        <td class="p-4 text-slate-600">10 Agu, 16:45</td>
+                                        <td class="p-4"><span class="inline-block px-2.5 py-1 rounded-full text-xs font-bold bg-emerald-50 text-emerald-700 border border-emerald-100">Sayuran & Buah</span></td>
+                                        <td class="p-4 text-slate-600">Kerusakan Simpan</td>
+                                        <td class="p-4 font-medium text-slate-800">2.0 kg</td>
+                                        <td class="p-4 font-bold text-red-600 text-right">Rp 60.000</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </main>
+
+    <!-- Scripts -->
+    <script>
+        // Count-up number animation
+        function animateCountUp(el) {
+            const target = parseFloat(el.dataset.target);
+            const decimals = parseInt(el.dataset.decimals || '0', 10);
+            const duration = 1200;
+            const start = performance.now();
+
+            function tick(now) {
+                const progress = Math.min((now - start) / duration, 1);
+                const eased = 1 - Math.pow(1 - progress, 3);
+                const value = target * eased;
+                el.textContent = decimals > 0
+                    ? value.toFixed(decimals)
+                    : Math.round(value).toLocaleString('id-ID');
+                if (progress < 1) requestAnimationFrame(tick);
+                else {
+                    el.textContent = decimals > 0
+                        ? target.toFixed(decimals)
+                        : target.toLocaleString('id-ID');
+                }
+            }
+            requestAnimationFrame(tick);
+        }
+
+        document.addEventListener('DOMContentLoaded', function () {
+            setTimeout(() => {
+                document.querySelectorAll('.count-up').forEach(animateCountUp);
+            }, 300);
+
+            // Doughnut Chart for Loss Proportion
+            const ctx = document.getElementById('lossChart').getContext('2d');
+            
+            new Chart(ctx, {
+                type: 'doughnut',
+                data: {
+                    labels: ['Sayuran & Buah', 'Karbohidrat', 'Daging & Protein'],
+                    datasets: [{
+                        data: [45, 30, 25],
+                        backgroundColor: [
+                            '#10b981', // Emerald for Vegetables
+                            '#fbbf24', // Amber for Carbs
+                            '#f43f5e'  // Rose for Meat
+                        ],
+                        borderWidth: 0,
+                        hoverOffset: 8,
+                        borderRadius: 6
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    cutout: '75%',
+                    animation: {
+                        animateRotate: true,
+                        animateScale: true,
+                        duration: 1200,
+                        easing: 'easeOutQuart'
+                    },
+                    plugins: { 
+                        legend: { display: false }, // We use custom HTML legend below the chart
+                        tooltip: {
+                            backgroundColor: '#0f172a',
+                            padding: 12,
+                            titleFont: { family: "'Plus Jakarta Sans', sans-serif", size: 13 },
+                            bodyFont: { family: "'Plus Jakarta Sans', sans-serif", size: 13, weight: 'bold' },
+                            cornerRadius: 8,
+                            callbacks: {
+                                label: function(context) {
+                                    return ' ' + context.label + ': ' + context.raw + '%';
+                                }
+                            }
+                        }
+                    },
+                }
+            });
+        });
+    </script>
+</body>
+</html>

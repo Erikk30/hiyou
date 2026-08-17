@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>HI-YOU App - Login</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Phosphor Icons -->
+    <script src="https://unpkg.com/@phosphor-icons/web"></script>
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Plus Jakarta Sans', 'sans-serif'],
+                    },
+                    colors: {
+                        brand: {
+                            50: '#ecfdf5',
+                            100: '#d1fae5',
+                            500: '#10b981',
+                            600: '#059669',
+                            900: '#064e3b',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            margin: 0;
+            overflow-x: hidden; 
+        }
+        
+        .input-bg {
+            background-color: #f1f5f9;
+        }
+
+        .origin-right { transform-origin: right center; }
+        
+        @keyframes wave-back { 
+            0%, 100% { transform: scaleX(1) translateY(0); } 
+            50% { transform: scaleX(1.3) translateY(-20px); } 
+        }
+        @keyframes wave-mid { 
+            0%, 100% { transform: scaleX(1) translateY(0); } 
+            50% { transform: scaleX(1.5) translateY(-35px); } 
+        }
+        @keyframes wave-front { 
+            0%, 100% { transform: scaleX(1) translateY(0); } 
+            50% { transform: scaleX(1.15) translateY(-15px); } 
+        }
+        
+        .animate-wave-back { animation: wave-back 8s ease-in-out infinite; }
+        .animate-wave-mid { animation: wave-mid 6s ease-in-out infinite; }
+        .animate-wave-front { animation: wave-front 7s ease-in-out infinite; }
+        
+        @keyframes gradient-pan { 
+            0% { background-position: 0% 50%; } 
+            50% { background-position: 100% 50%; } 
+            100% { background-position: 0% 50%; } 
+        }
+        
+        .bg-animated-gradient { 
+            background: linear-gradient(-45deg, #059669, #10b981, #047857, #34d399); 
+            background-size: 400% 400%; 
+            animation: gradient-pan 12s ease infinite; 
+        }
+    </style>
+</head>
+<body class="flex h-screen bg-white text-slate-800 overflow-hidden">
+
+    <!-- ========================================== -->
+    <!-- LEFT PANEL (BRANDING & ANIMATION)          -->
+    <!-- ========================================== -->
+    <div class="hidden lg:flex w-5/12 h-full bg-animated-gradient relative flex-col items-center justify-center p-12 text-center z-20 overflow-hidden">
+        
+        <!-- Animated Waves SVG (Right Edge) -->
+        <div class="absolute inset-y-0 right-0 w-32 pointer-events-none z-10 overflow-hidden">
+            <!-- Back Wave -->
+            <svg class="absolute right-0 w-32 text-brand-900/15 origin-right animate-wave-back" style="height: calc(100% + 200px); top: -100px;" preserveAspectRatio="none" viewBox="0 0 100 800" fill="currentColor">
+                 <path d="M100,0 L100,800 L0,800 C80,650 -20,500 40,350 C100,200 -10,100 0,0 Z" />
+            </svg>
+            <!-- Mid Wave -->
+            <svg class="absolute right-0 w-28 text-brand-100/30 origin-right animate-wave-mid" style="height: calc(100% + 200px); top: -100px;" preserveAspectRatio="none" viewBox="0 0 100 800" fill="currentColor">
+                 <path d="M100,0 L100,800 L0,800 C40,700 -30,550 50,400 C110,250 10,100 0,0 Z" />
+            </svg>
+            <!-- Front Wave -->
+            <svg class="absolute -right-4 w-32 text-white origin-right animate-wave-front" style="height: calc(100% + 200px); top: -100px;" preserveAspectRatio="none" viewBox="0 0 100 800" fill="currentColor">
+                 <path d="M100,0 L100,800 L0,800 C50,720 -10,580 40,420 C90,260 0,120 0,0 Z" />
+            </svg>
+        </div>
+
+        <!-- Content -->
+        <div class="relative z-20 flex flex-col items-center">
+            <div class="w-28 h-28 bg-white rounded-full flex items-center justify-center text-brand-600 text-6xl mb-6 shadow-xl shadow-brand-900/20 p-4">
+                <i class="ph-fill ph-leaf"></i>
+            </div>
+            
+            <h1 class="text-4xl font-extrabold text-white mb-4 tracking-wide drop-shadow-sm">
+                HI-YOU
+            </h1>
+            
+            <p class="text-brand-50 text-sm leading-relaxed px-4 opacity-90 max-w-sm drop-shadow-sm">
+                Platform Pencatatan & Monitoring Food Waste. Mengubah limbah komersial menjadi data untuk keberlanjutan lingkungan dan efisiensi bisnis Anda.
+            </p>
+        </div>
+    </div>
+
+    <!-- Mobile Header -->
+    <div class="lg:hidden w-full bg-animated-gradient p-8 flex flex-col items-center justify-center text-white text-center absolute top-0 left-0 z-0 h-64 rounded-b-[3rem]">
+        <div class="w-16 h-16 bg-white rounded-full flex items-center justify-center text-brand-600 text-3xl mb-3 shadow-lg">
+            <i class="ph-fill ph-leaf"></i>
+        </div>
+        <h1 class="text-2xl font-bold tracking-tight drop-shadow-sm">HI-YOU</h1>
+    </div>
+
+    <!-- ========================================== -->
+    <!-- RIGHT PANEL (FORM)                         -->
+    <!-- ========================================== -->
+    <div class="w-full lg:w-7/12 flex flex-col justify-center px-6 sm:px-14 md:px-24 lg:px-32 relative z-10 h-full overflow-y-auto mt-48 lg:mt-0 pb-12 lg:pb-0">
+        
+        <div class="w-full max-w-md mx-auto my-auto bg-white lg:bg-transparent p-8 lg:p-0 rounded-3xl lg:rounded-none shadow-xl lg:shadow-none">
+            
+            <div class="mb-8 text-center lg:text-left">
+                <h2 class="text-3xl font-extrabold text-slate-900 flex items-center justify-center lg:justify-start gap-2">
+                    Selamat Datang <span class="text-3xl">👋</span>
+                </h2>
+                <p class="mt-2 text-sm text-slate-500 font-medium leading-relaxed">
+                    Masuk ke akun Anda untuk mulai mengelola sisa operasional bisnis secara efisien dan terpadu.
+                </p>
+            </div>
+
+            <form onsubmit="event.preventDefault(); window.location.href='dashboard.html';" class="space-y-4">
+                
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-2 ml-1">Email Perusahaan</label>
+                    <input 
+                        type="email" 
+                        placeholder="contoh@bisnis.com" 
+                        value="budi.pengelola@hareudang.com"
+                        class="block w-full px-5 py-3.5 input-bg border-transparent rounded-xl text-slate-900 placeholder-slate-400 focus:bg-white focus:ring-2 focus:ring-brand-500 focus:border-brand-500 transition-all shadow-sm outline-none font-semibold"
+                        required
+                    >
+                </div>
+
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-2 ml-1">Password</label>
+                    <div class="relative">
+                        <input 
+                            type="password" 
+                            placeholder="Masukkan password" 
+                            value="password123"
+                            class="block w-full px-5 py-3.5 pr-12 input-bg border-transparent rounded-xl text-slate-900 placeholder-slate-400 focus:bg-white focus:ring-2 focus:ring-brand-500 focus:border-brand-500 transition-all shadow-sm outline-none font-bold tracking-widest placeholder:tracking-normal placeholder:font-medium"
+                            required
+                        >
+                        <button type="button" class="absolute inset-y-0 right-0 pr-5 flex items-center text-slate-400 hover:text-brand-600 focus:outline-none transition-colors">
+                            <i class="ph-bold ph-eye text-xl"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <div class="flex items-center justify-between pt-2 px-1">
+                    <div class="flex items-center">
+                        <input type="checkbox" id="remember" class="w-4 h-4 rounded border-slate-300 text-brand-600 focus:ring-brand-500 cursor-pointer" checked>
+                        <label for="remember" class="ml-2 text-sm font-medium text-slate-500 cursor-pointer hover:text-slate-700 transition">Ingat saya</label>
+                    </div>
+                    <a href="#" class="text-sm font-bold text-brand-600 hover:text-brand-700 transition-colors">
+                        Lupa Password?
+                    </a>
+                </div>
+
+                <div class="pt-3">
+                    <button type="submit" class="w-full flex justify-center py-3.5 px-4 border border-transparent rounded-xl shadow-lg shadow-brand-500/30 text-sm font-extrabold text-white bg-brand-600 hover:bg-brand-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-brand-500 transition-all duration-200 active:scale-[0.98]">
+                        Masuk
+                    </button>
+                </div>
+            </form>
+
+            <div class="mt-6 pt-5 border-t border-slate-100 text-center">
+                <p class="text-sm text-slate-500 font-medium">
+                    Belum punya akun mitra? <a href="#" class="font-bold text-brand-600 hover:text-brand-700 transition-colors">Daftar Sekarang</a>
+                </p>
+            </div>
+
+        </div>
+    </div>
+
+</body>
+</html>
